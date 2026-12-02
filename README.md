@@ -20,10 +20,6 @@ The system has three parts:
 | **Gateway Device** (nRF5340 DK #2) | BLE central. Receives readings, computes rolling averages, rate of change, air quality level and time-to-next-level, and sends the results over serial. |
 | **PC Dashboard** | Reads the Gateway's serial output, shows a live graph and status with ventilation advice, and logs every sample to CSV. |
 
-```
- SCD41 --I2C--> Monitoring Device --BLE (GATT notify)--> Gateway Device --USB serial--> PC Dashboard
-```
-
 ## Features
 
 - Periodic CO2 measurements (every minute).
@@ -49,8 +45,6 @@ The system has three parts:
 | Stale-data timeout | 150 seconds without a notification |
 | Gateway sample buffer | 60 samples (one hour) |
 | Serial link | USB virtual COM port, 115200 baud, 8N1, ASCII lines |
-| PC dashboard | Python 3 (`pyserial` + plotting library) |
-
 ## Hardware
 
 - 2 x Nordic nRF5340 Development Kits
