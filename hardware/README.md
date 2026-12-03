@@ -9,13 +9,13 @@ alongside the firmware).
 ## In the draft
  
 - nRF5340 (aQFN94) with SWD debug header
-- SCD41 CO2 sensor on I2C with 4.7 kΩ pull-ups
 - USB-C power input, 500 mA fuse (placeholder) and AP2112K-3.3 regulator
+- SCD41 CO2 sensor on I2C with 4.7 kΩ pull-ups
+- SGP40-D-R4 Volitile Organic Compound Sensor
+- VEML7700-TT Optical Ambient Light Sensor
+- 
 ## Known gaps
  
-- nRF5340 support circuit (decoupling, crystal, antenna) not yet checked
-  against Nordic's reference design
+- Uses pre-certified BT40F for the nRF5340
 - Current budget and fuse rating not calculated
-- No PCB layout, and footprints not verified against datasheets
-- Considering a pre-certified module (e.g. Raytac MDBT53) instead of the
-  bare chip
+- No PCB layout, and some footprints not verified against datasheets
