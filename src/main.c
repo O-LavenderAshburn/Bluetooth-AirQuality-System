@@ -1,5 +1,6 @@
 #include <zephyr/types.h>
 #include <stddef.h>
+#include <stdbool.h>
 #include <string.h>
 #include <errno.h>
 #include <zephyr/kernel.h>
@@ -12,6 +13,7 @@
 #include <zephyr/bluetooth/gatt.h>
 #include <zephyr/sys/byteorder.h>
 #include <zephyr/drivers/gpio.h>
+#include <zephyr/drivers/led.h>
 
 LOG_MODULE_REGISTER(ess, LOG_LEVEL_INF);
 
@@ -22,24 +24,25 @@ static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(LED_NODE, gpios);
 static uint16_t co2_ppm;
 
 static ssize_t read_co2(struct bt_conn *conn, const struct bt_gatt_attr *attr,
-			void *buf, uint16_t len, uint16_t off)
+						void *buf, uint16_t len, uint16_t off)
 {
 	uint16_t value = sys_cpu_to_le16(co2_ppm);
 
 	return bt_gatt_attr_read(conn, attr, buf, len, off, &value, sizeof(value));
 }
 
-static void ccc_changed(const struct bt_gatt_attr *attr, uint16_t value){
+static void ccc_changed(const struct bt_gatt_attr *attr, uint16_t value)
+{
 	LOG_INF("Notifications %s", value == BT_GATT_CCC_NOTIFY ? "on" : "off");
 }
 
 BT_GATT_SERVICE_DEFINE(ess_svc,
-	BT_GATT_PRIMARY_SERVICE(BT_UUID_ESS),
-	BT_GATT_CHARACTERISTIC(BT_UUID_GATT_CO2CONC,
-			       BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
-			       BT_GATT_PERM_READ,
-			       read_co2, NULL, NULL),
-	BT_GATT_CCC(ccc_changed, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE));
+					   BT_GATT_PRIMARY_SERVICE(BT_UUID_ESS),
+					   BT_GATT_CHARACTERISTIC(BT_UUID_GATT_CO2CONC,
+											  BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
+											  BT_GATT_PERM_READ,
+											  read_co2, NULL, NULL),
+					   BT_GATT_CCC(ccc_changed, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE));
 
 static const struct bt_data ad[] = {
 	BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),
@@ -118,17 +121,19 @@ int main(void)
 		settings_load();
 	}
 
+
 	start_adv();
 
 	while (1)
 	{
-		co2_ppm = 400 + (k_uptime_get_32() / 1000) % 100;   /* fake for now */
+		co2_ppm = 400 + (k_uptime_get_32() / 1000) % 100; /* fake for now */
 		LOG_INF("CO2: %u ppm", co2_ppm);
 
 		uint16_t value = sys_cpu_to_le16(co2_ppm);
 		int nerr = bt_gatt_notify(NULL, &ess_svc.attrs[2], &value, sizeof(value));
 
-		if (nerr && nerr != -ENOTCONN) {
+		if (nerr && nerr != -ENOTCONN)
+		{
 			LOG_WRN("Notify failed (%d)", nerr);
 		}
 
