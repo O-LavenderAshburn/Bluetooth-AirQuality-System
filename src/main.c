@@ -15,18 +15,31 @@
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/led.h>
 
+#include <zephyr/drivers/sensor.h>
+
 LOG_MODULE_REGISTER(ess, LOG_LEVEL_INF);
 
 #define LED_NODE DT_ALIAS(led0)
+#define SCD41_NODE DT_NODELABEL(scd41)
 static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(LED_NODE, gpios);
 
-/* CO2 concentration in ppm */
-static uint16_t co2_ppm;
+const struct device *scd41_device = DEVICE_DT_GET(SCD41_NODE);
+struct sensor_value co2;
 
 static ssize_t read_co2(struct bt_conn *conn, const struct bt_gatt_attr *attr,
 						void *buf, uint16_t len, uint16_t off)
 {
-	uint16_t value = sys_cpu_to_le16(co2_ppm);
+	int ret;
+	uint16_t value;
+	ret = sensor_sample_fetch(scd41_device);
+
+	if (ret)
+	{
+		printk("SCD41 failed ret %d\n", ret);
+		return 0;
+	}
+	ret = sensor_channel_get(scd41_device, SENSOR_CHAN_CO2, &co2);
+	value = sys_cpu_to_le16(co2.val1);
 
 	return bt_gatt_attr_read(conn, attr, buf, len, off, &value, sizeof(value));
 }
@@ -95,6 +108,11 @@ int main(void)
 {
 	int err;
 
+	if (!device_is_ready(scd41_device)) {
+		printk("SCD41 not ready\n");
+		return 0;
+	}
+
 	if (!gpio_is_ready_dt(&led))
 	{
 		LOG_ERR("LED not ready");
@@ -121,23 +139,13 @@ int main(void)
 		settings_load();
 	}
 
-
 	start_adv();
 
 	while (1)
 	{
-		co2_ppm = 400 + (k_uptime_get_32() / 1000) % 100; /* fake for now */
-		LOG_INF("CO2: %u ppm", co2_ppm);
 
-		uint16_t value = sys_cpu_to_le16(co2_ppm);
-		int nerr = bt_gatt_notify(NULL, &ess_svc.attrs[2], &value, sizeof(value));
 
-		if (nerr && nerr != -ENOTCONN)
-		{
-			LOG_WRN("Notify failed (%d)", nerr);
-		}
-
-		k_msleep(1000);
+		k_msleep(6000);
 	}
 
 	return 0;
