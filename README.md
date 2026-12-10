@@ -1,6 +1,6 @@
-# Bluetooth LE CO2 Monitor
+# Bluetooth AirQuality System
 
-A wireless indoor air-quality monitor built from two Nordic nRF5340 development kits, Zephyr RTOS, and a Sensirion SCD41 CO2 sensor. It measures CO2 every minute, sends the readings over Bluetooth Low Energy, and turns them into something you can act on: live graphs, trends, and plain-language ventilation advice.
+A wireless indoor air-quality monitor built from two Nordic nRF5340 development kits, Zephyr RTOS, and a Sensirion SCD41 CO2 sensor, Ambient light and Volitole Orgaic Compound (VOC) sensor . It measures CO2 concentration, ambient light and VOCs every minute, sends the readings over Bluetooth Low Energy, and turns them into something you can act on: live graphs, trends, and plain-language ventilation advice.
 
 ## Goal
 
