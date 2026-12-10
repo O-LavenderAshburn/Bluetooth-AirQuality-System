@@ -16,7 +16,7 @@ The system has three parts:
 
 | Part | Role |
 |------|------|
-| **Monitoring Device** (nRF5340 DK #1) | Reads the SCD41 over I2C every minute and sends each reading over BLE as a GATT notification. Takes an immediate reading when the Gateway asks. |
+| **Monitoring Device** (nRF5340 DK #1) | Reads the SCD41 and other TBD sensors over I^2C every minute and sends each reading over BLE as a GATT notification. Takes an immediate reading when the Gateway asks. |
 | **Gateway Device** (nRF5340 DK #2) | BLE central. Receives readings, computes rolling averages, rate of change, air quality level and time-to-next-level, and sends the results over serial. |
 | **PC Dashboard** | Reads the Gateway's serial output, shows a live graph and status with ventilation advice, and logs every sample to CSV. |
 
@@ -35,7 +35,7 @@ The system has three parts:
 | Item | Value |
 |------|-------|
 | Platform | Nordic nRF5340 DK (x2), Zephyr RTOS |
-| Sensor | Sensirion SCD41, CO2 only, I2C address `0x62` |
+| Sensor | Sensirion SCD41, CO2 only, I^2C address `0x62` |
 | Sensor range / accuracy | 400 to 5000 ppm, roughly ±(40 ppm + 5% of reading) |
 | Sample interval | 60 seconds |
 | BLE roles | Monitoring Device is peripheral and GATT server; Gateway is central and GATT client |
@@ -48,7 +48,7 @@ The system has three parts:
 ## Hardware
 
 - 2 x Nordic nRF5340 Development Kits
-- 1 x Sensirion SCD41 CO2 sensor (connected to the Monitoring Device over I2C)
+- 1 x Sensirion SCD41 CO2 sensor (connected to the Monitoring Device over I^2C)
 - USB cable from the Gateway Device to the PC
 
 ## Technologies
@@ -56,7 +56,7 @@ The system has three parts:
 - C
 - Zephyr RTOS
 - Bluetooth Low Energy (BLE) and GATT
-- I2C
+- I^2C
 - Serial communication
 - Python 3 (dashboard)
 
